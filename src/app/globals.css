@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #1a1f36;
+  --bg-card: #141828;
+  --text-primary: #e8e0d0;
+  --text-secondary: #9a94a8;
+  --text-accent: #ffd700;
+  --border-rpg: #8b7355;
+  --border-rpg-light: #b8a07a;
+  --accent-fire: #ff6b35;
+  --accent-ice: #4fc3f7;
+  --accent-nature: #66bb6a;
+  --accent-thunder: #ab47bc;
+  --accent-gold: #ffd700;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-card: var(--bg-card);
+  --color-text-secondary: var(--text-secondary);
+  --color-gold: var(--accent-gold);
+  --color-border-rpg: var(--border-rpg);
+  --color-border-rpg-light: var(--border-rpg-light);
+  --color-fire: var(--accent-fire);
+  --color-ice: var(--accent-ice);
+  --color-nature: var(--accent-nature);
+  --color-thunder: var(--accent-thunder);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  min-height: 100dvh;
+}
+
+/* RPG Frame Decoration */
+.rpg-frame {
+  border: 2px solid var(--border-rpg);
+  background: linear-gradient(145deg, var(--bg-card), var(--bg-secondary));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 215, 0, 0.1),
+    0 4px 20px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.rpg-frame::before,
+.rpg-frame::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent-gold);
+}
+
+.rpg-frame::before {
+  top: -2px;
+  left: -2px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.rpg-frame::after {
+  bottom: -2px;
+  right: -2px;
+  border-left: none;
+  border-top: none;
+}
+
+/* RPG Button */
+.rpg-button {
+  background: linear-gradient(180deg, #8b6914 0%, #6b4f0a 50%, #8b6914 100%);
+  border: 2px solid var(--accent-gold);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 2px 8px rgba(255, 215, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+}
+
+.rpg-button:hover {
+  background: linear-gradient(180deg, #a07818 0%, #7d5e0e 50%, #a07818 100%);
+  box-shadow:
+    0 4px 16px rgba(255, 215, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.rpg-button:active {
+  transform: translateY(0);
+  box-shadow:
+    0 1px 4px rgba(255, 215, 0, 0.3),
+    inset 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Gold Text Glow */
+.text-glow {
+  text-shadow:
+    0 0 10px rgba(255, 215, 0, 0.5),
+    0 0 20px rgba(255, 215, 0, 0.3),
+    0 0 40px rgba(255, 215, 0, 0.1);
+}
+
+/* Fade-in animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Radar chart area pulse */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
 }
