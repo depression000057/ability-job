@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   DiagnosisState,
   AnimalResult,
@@ -15,6 +15,8 @@ import {
   matchJob,
 } from "@/lib/diagnosis";
 
+const STORAGE_KEY = "diagnosis-state";
+
 const initialState: DiagnosisState = {
   currentStep: 1,
   birthday: null,
@@ -26,8 +28,32 @@ const initialState: DiagnosisState = {
   jobResult: null,
 };
 
+function loadState(): DiagnosisState {
+  if (typeof window === "undefined") return initialState;
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return initialState;
+}
+
 export function useDiagnosis() {
   const [state, setState] = useState<DiagnosisState>(initialState);
+  const [hydrated, setHydrated] = useState(false);
+
+  // クライアント側でsessionStorageから復元
+  useEffect(() => {
+    setState(loadState());
+    setHydrated(true);
+  }, []);
+
+  // 状態変更時にsessionStorageへ保存
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [state, hydrated]);
 
   // STEP 1: 生年月日を設定して性質診断を実行
   const submitBirthday = useCallback(
@@ -92,6 +118,9 @@ export function useDiagnosis() {
   // リセット
   const reset = useCallback(() => {
     setState(initialState);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {}
   }, []);
 
   return {

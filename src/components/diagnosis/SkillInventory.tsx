@@ -41,6 +41,8 @@ export function SkillInventory({
   onSubmit,
 }: SkillInventoryProps) {
   const [currentCategory, setCurrentCategory] = useState(0);
+  // 選択肢のインデックスを記録（同一valueの選択肢が複数ある場合のUI表示用）
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState<Record<string, number>>({});
 
   const totalQuestions = SKILL_CATEGORIES.reduce(
     (acc, cat) => acc + cat.questions.length,
@@ -146,11 +148,12 @@ export function SkillInventory({
                   {question.options.map((option, optIdx) => (
                     <button
                       key={optIdx}
-                      onClick={() =>
-                        onSetSkillAnswer(question.id, option.value)
-                      }
+                      onClick={() => {
+                        onSetSkillAnswer(question.id, option.value);
+                        setSelectedOptionIndex((prev) => ({ ...prev, [question.id]: optIdx }));
+                      }}
                       className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-all cursor-pointer border ${
-                        skillAnswers[question.id] === option.value
+                        selectedOptionIndex[question.id] === optIdx
                           ? "bg-gold/15 border-gold text-gold"
                           : "bg-bg-secondary border-border-rpg/30 text-foreground hover:border-border-rpg"
                       }`}

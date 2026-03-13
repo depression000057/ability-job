@@ -14,6 +14,9 @@ export interface SubParams {
   direction: number; // ディレクション力
 }
 
+// 3分類（MOON/EARTH/SUN）
+export type Group3 = "MOON" | "EARTH" | "SUN";
+
 export interface DiagnosisState {
   currentStep: 1 | 2 | 3;
   birthday: { year: number; month: number; day: number } | null;
@@ -29,8 +32,11 @@ export interface AnimalResult {
   number: number;
   animal: string;
   character: string;
-  group: "SUN" | "MOON" | "EARTH";
+  group: Group3;
   personality: string;
+  detailedPersonality: string;
+  workStyle: string;
+  growthAdvice: string;
   strengths: string[];
   careerHints: string[];
   paramModifiers: CoreParams;
@@ -44,14 +50,21 @@ export interface NumerologyResult {
   paramModifiers: CoreParams;
 }
 
+export interface Mascot {
+  name: string;
+  animalMotif: string;
+  description: string;
+}
+
 export interface Job {
   id: string;
   name: string;
   title: string;
-  tier: "basic" | "intermediate" | "advanced";
+  tier: "basic" | "standard" | "expert" | "legend";
   description: string;
   catchphrase: string;
   imageUrl: string;
+  mascot: Mascot;
   requiredParams: CoreParams;
   weights: CoreParams;
   subParams: SubParams;

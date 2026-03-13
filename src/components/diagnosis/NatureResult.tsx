@@ -3,7 +3,7 @@
 import { AnimalResult, NumerologyResult } from "@/types/diagnosis";
 import { GROUP_DESCRIPTIONS } from "@/lib/diagnosis/animal";
 import { Button } from "@/components/ui/Button";
-import { Sparkles, Star, ArrowRight } from "lucide-react";
+import { Sparkles, Star, ArrowRight, Briefcase, TrendingUp } from "lucide-react";
 
 interface NatureResultProps {
   animalResult: AnimalResult;
@@ -49,11 +49,41 @@ export function NatureResult({
           >
             {groupInfo.name}
           </div>
+          <p className="text-text-secondary text-xs mt-1">
+            {groupInfo.description}
+          </p>
         </div>
 
+        {/* 詳細な性格分析 */}
         <p className="text-foreground text-sm leading-relaxed mb-4">
-          {animalResult.personality}
+          {animalResult.detailedPersonality || animalResult.personality}
         </p>
+
+        {/* 仕事スタイル */}
+        {animalResult.workStyle && (
+          <div className="bg-bg-secondary rounded-lg p-3 mb-4">
+            <h4 className="text-gold text-sm font-bold mb-1 flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5" />
+              仕事のスタイル
+            </h4>
+            <p className="text-foreground text-xs leading-relaxed">
+              {animalResult.workStyle}
+            </p>
+          </div>
+        )}
+
+        {/* 成長アドバイス */}
+        {animalResult.growthAdvice && (
+          <div className="bg-bg-secondary rounded-lg p-3 mb-4">
+            <h4 className="text-nature text-sm font-bold mb-1 flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5" />
+              成長のヒント
+            </h4>
+            <p className="text-foreground text-xs leading-relaxed">
+              {animalResult.growthAdvice}
+            </p>
+          </div>
+        )}
 
         <div className="mb-3">
           <h4 className="text-gold text-sm font-bold mb-2">強み</h4>
@@ -149,8 +179,8 @@ function getAnimalEmoji(animal: string): string {
     たぬき: "🦝",
     コアラ: "🐨",
     黒ひょう: "🐈‍⬛",
-    サル: "🐵",
-    オオカミ: "🐺",
+    猿: "🐵",
+    狼: "🐺",
     虎: "🐯",
   };
   return emojiMap[animal] || "✨";

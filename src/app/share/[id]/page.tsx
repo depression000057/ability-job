@@ -1,10 +1,11 @@
 import { Metadata } from "next";
 import { decodeShareData } from "@/lib/share";
 import { JOBS } from "@/data/jobs";
-import { ANIMAL_DATA } from "@/data/animals";
+import { ANIMAL_CHARACTERS, ANIMAL_TRAITS } from "@/data/animals";
 import { NUMEROLOGY_DATA } from "@/data/numerology";
-import { Shield, Swords } from "lucide-react";
+import { Swords } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -24,7 +25,7 @@ export async function generateMetadata({
     ? `私のジョブは「${job.name}」でした！ | アビリティジョブ診断`
     : "アビリティジョブ診断";
 
-  const ogUrl = `/api/og?job=${encodeURIComponent(job?.name || "")}&title=${encodeURIComponent(job?.title || "")}&score=${data.s}&params=${data.p.join(",")}`;
+  const ogUrl = `/api/og?job=${encodeURIComponent(job?.name || "")}&title=${encodeURIComponent(job?.title || "")}&score=${data.s}&params=${data.p.join(",")}&id=${encodeURIComponent(job?.id || "")}`;
 
   return {
     title,
@@ -66,7 +67,7 @@ export default async function SharePage({ params }: PageProps) {
   }
 
   const job = JOBS.find((j) => j.id === data.j);
-  const animal = ANIMAL_DATA[data.a - 1];
+  const animalChar = ANIMAL_CHARACTERS[data.a - 1];
   const numerology = NUMEROLOGY_DATA[data.n];
   const [comm, spec, mktg, ai] = data.p;
 
@@ -98,13 +99,27 @@ export default async function SharePage({ params }: PageProps) {
             </div>
 
             <div className="rpg-frame rounded-lg p-6 mb-4 text-center">
-              <div className="w-24 h-24 mx-auto mb-3 bg-bg-secondary rounded-lg border-2 border-border-rpg flex items-center justify-center">
-                <Shield className="w-12 h-12 text-gold/40" />
+              <div className="w-36 h-36 mx-auto mb-3 relative">
+                <Image
+                  src={job.imageUrl}
+                  alt={job.mascot?.name || job.name}
+                  fill
+                  className="object-contain pixelated"
+                  sizes="144px"
+                />
               </div>
+              {job.mascot && (
+                <p className="text-gold font-bold text-sm mb-2">
+                  {job.mascot.name}
+                  <span className="text-text-secondary text-xs ml-1">
+                    ({job.mascot.animalMotif}モチーフ)
+                  </span>
+                </p>
+              )}
               <p className="text-foreground text-sm italic mb-2">
                 &ldquo;{job.catchphrase}&rdquo;
               </p>
-              <p className="text-text-secondary text-xs">
+              <p className="text-text-secondary text-xs leading-relaxed">
                 {job.description}
               </p>
             </div>
@@ -115,18 +130,18 @@ export default async function SharePage({ params }: PageProps) {
                 パラメータ
               </h3>
               <div className="space-y-2">
-                <BarParam label="コミュ力" value={comm} color="#4fc3f7" />
+                <BarParam label="コミュニケーション力" value={comm} color="#4fc3f7" />
                 <BarParam label="専門スキル" value={spec} color="#ff6b35" />
-                <BarParam label="マーケ力" value={mktg} color="#66bb6a" />
+                <BarParam label="マーケティング力" value={mktg} color="#66bb6a" />
                 <BarParam label="AIスキル" value={ai} color="#ab47bc" />
               </div>
             </div>
 
-            {animal && (
+            {animalChar && (
               <div className="rpg-frame rounded-lg p-4 mb-4 text-center">
                 <p className="text-text-secondary text-xs">性質タイプ</p>
                 <p className="text-foreground font-bold">
-                  {animal.character}
+                  {animalChar.character}
                 </p>
               </div>
             )}

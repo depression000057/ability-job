@@ -9,30 +9,26 @@ export async function GET(request: NextRequest) {
   const jobTitle = searchParams.get("title") || "";
   const matchScore = searchParams.get("score") || "0";
   const paramsStr = searchParams.get("params") || "50,50,50,50";
+  const jobId = searchParams.get("id") || "";
   const [comm, spec, mktg, ai] = paramsStr.split(",").map(Number);
 
-  // SVGレーダーチャート用の座標計算
-  const cx = 150,
-    cy = 150,
-    r = 100;
-  const angles = [
-    -Math.PI / 2,
-    0,
-    Math.PI / 2,
-    Math.PI,
-  ];
-  const values = [comm, spec, mktg, ai];
-  const points = values
-    .map((v, i) => {
-      const ratio = v / 100;
-      const x = cx + r * ratio * Math.cos(angles[i]);
-      const y = cy + r * ratio * Math.sin(angles[i]);
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  // グリッドライン
-  const gridLevels = [25, 50, 75, 100];
+  // マスコット画像の取得
+  let mascotSrc: string | null = null;
+  if (jobId) {
+    try {
+      const origin = new URL(request.url).origin;
+      const imgResponse = await fetch(`${origin}/images/jobs/${jobId}.png`);
+      if (imgResponse.ok) {
+        const buf = await imgResponse.arrayBuffer();
+        const base64 = btoa(
+          new Uint8Array(buf).reduce((s, b) => s + String.fromCharCode(b), "")
+        );
+        mascotSrc = `data:image/png;base64,${base64}`;
+      }
+    } catch {
+      // ignore - we'll show without image
+    }
+  }
 
   return new ImageResponse(
     (
@@ -119,42 +115,55 @@ export async function GET(request: NextRequest) {
           </div>
         </div>
 
-        {/* Right side: Simple chart */}
+        {/* Right side: Mascot + Params */}
         <div
           style={{
-            width: "320px",
-            height: "320px",
+            width: "340px",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            position: "relative",
+            gap: "16px",
           }}
         >
+          {/* Mascot image */}
+          {mascotSrc && (
+            <img
+              src={mascotSrc}
+              width={200}
+              height={200}
+              style={{
+                imageRendering: "pixelated",
+                borderRadius: "16px",
+                border: "2px solid rgba(255,215,0,0.3)",
+              }}
+            />
+          )}
+
           {/* Parameter bars */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "12px",
+              gap: "8px",
               width: "100%",
             }}
           >
             {[
-              { label: "コミュ力", value: comm, color: "#4fc3f7" },
+              { label: "コミュニケーション", value: comm, color: "#4fc3f7" },
               { label: "専門スキル", value: spec, color: "#ff6b35" },
-              { label: "マーケ力", value: mktg, color: "#66bb6a" },
+              { label: "マーケティング", value: mktg, color: "#66bb6a" },
               { label: "AIスキル", value: ai, color: "#ab47bc" },
             ].map((p) => (
               <div
                 key={p.label}
-                style={{ display: "flex", flexDirection: "column", gap: "4px" }}
+                style={{ display: "flex", flexDirection: "column", gap: "2px" }}
               >
                 <div
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    fontSize: "14px",
+                    fontSize: "12px",
                   }}
                 >
                   <span style={{ color: "#e8e0d0" }}>{p.label}</span>
@@ -164,9 +173,9 @@ export async function GET(request: NextRequest) {
                 </div>
                 <div
                   style={{
-                    height: "16px",
+                    height: "12px",
                     backgroundColor: "#1a1f36",
-                    borderRadius: "8px",
+                    borderRadius: "6px",
                     overflow: "hidden",
                     display: "flex",
                     border: "1px solid #8b735533",
@@ -177,7 +186,7 @@ export async function GET(request: NextRequest) {
                       width: `${p.value}%`,
                       height: "100%",
                       backgroundColor: p.color,
-                      borderRadius: "8px",
+                      borderRadius: "6px",
                     }}
                   />
                 </div>

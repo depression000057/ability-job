@@ -6,7 +6,6 @@ import { calculateJobGap } from "@/lib/diagnosis/job-matcher";
 import { RadarChart } from "@/components/chart/RadarChart";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import {
-  Shield,
   Star,
   TrendingUp,
   Swords,
@@ -14,6 +13,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import Image from "next/image";
+import Link from "next/link";
 
 interface JobResultProps {
   jobResult: JobMatchResult;
@@ -55,15 +56,35 @@ export function JobResult({
         </span>
       </div>
 
-      {/* ジョブプレースホルダー画像 */}
+      {/* マスコット & ジョブ詳細 */}
       <div className="rpg-frame rounded-lg p-6 mb-4 text-center">
-        <div className="w-32 h-32 mx-auto mb-4 bg-bg-secondary rounded-lg border-2 border-border-rpg flex items-center justify-center">
-          <Shield className="w-16 h-16 text-gold/40" />
+        <div className="w-44 h-44 mx-auto mb-4 relative">
+          <Image
+            src={primaryJob.imageUrl}
+            alt={primaryJob.mascot?.name || primaryJob.name}
+            fill
+            className="object-contain pixelated"
+            sizes="176px"
+            priority
+          />
         </div>
+        {primaryJob.mascot && (
+          <div className="mb-3">
+            <span className="text-gold font-bold text-lg">
+              {primaryJob.mascot.name}
+            </span>
+            <span className="text-text-secondary text-xs ml-2">
+              {primaryJob.mascot.animalMotif}モチーフ
+            </span>
+            <p className="text-text-secondary text-xs mt-1">
+              {primaryJob.mascot.description}
+            </p>
+          </div>
+        )}
         <p className="text-foreground text-sm leading-relaxed italic">
           &ldquo;{primaryJob.catchphrase}&rdquo;
         </p>
-        <p className="text-text-secondary text-sm mt-3">
+        <p className="text-text-secondary text-sm mt-3 leading-relaxed">
           {primaryJob.description}
         </p>
       </div>
@@ -75,9 +96,9 @@ export function JobResult({
         </h3>
         <RadarChart params={coreParams} />
         <div className="grid grid-cols-2 gap-2 mt-2">
-          <ParamDisplay label="コミュ力" value={coreParams.communication} color="#4fc3f7" />
+          <ParamDisplay label="コミュニケーション力" value={coreParams.communication} color="#4fc3f7" />
           <ParamDisplay label="専門スキル" value={coreParams.specialist} color="#ff6b35" />
-          <ParamDisplay label="マーケ力" value={coreParams.marketing} color="#66bb6a" />
+          <ParamDisplay label="マーケティング力" value={coreParams.marketing} color="#66bb6a" />
           <ParamDisplay label="AIスキル" value={coreParams.ai} color="#ab47bc" />
         </div>
       </div>
@@ -118,39 +139,63 @@ export function JobResult({
           </h3>
           {advancedJobs.map((advJob) => {
             const gap = calculateJobGap(coreParams, advJob);
+            const firstSentence = advJob.description.split(/[。！!]/)[0] + "。";
             return (
-              <div
+              <Link
                 key={advJob.id}
-                className="bg-bg-secondary rounded-lg p-3 mb-2 last:mb-0"
+                href={`/jobs/${advJob.id}`}
+                className="block bg-bg-secondary rounded-lg p-3 mb-2 last:mb-0 group hover:border-gold/30 border border-transparent transition-all"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <ChevronRight className="w-4 h-4 text-gold" />
-                  <span className="text-gold font-bold">{advJob.name}</span>
-                  <span className="text-text-secondary text-xs">
-                    ({advJob.title})
-                  </span>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-16 h-16 relative shrink-0">
+                    <Image
+                      src={advJob.imageUrl}
+                      alt={advJob.name}
+                      fill
+                      className="object-contain pixelated"
+                      sizes="64px"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <ChevronRight className="w-4 h-4 text-gold" />
+                      <span className="text-gold font-bold group-hover:underline">{advJob.name}</span>
+                      <span className="text-text-secondary text-xs">
+                        ({advJob.title})
+                      </span>
+                    </div>
+                    <p className="text-text-secondary text-xs mt-1 italic">
+                      &ldquo;{advJob.catchphrase}&rdquo;
+                    </p>
+                  </div>
                 </div>
+                <p className="text-text-secondary text-xs mb-2">
+                  上級ジョブに到達するためのヒント：{firstSentence}
+                </p>
                 <div className="grid grid-cols-2 gap-1 text-xs">
                   {gap.communication > 0 && (
                     <span className="text-ice">
-                      コミュ力 +{gap.communication}
+                      コミュニケーション力 +{gap.communication}
                     </span>
                   )}
                   {gap.specialist > 0 && (
                     <span className="text-fire">
-                      専門 +{gap.specialist}
+                      専門スキル +{gap.specialist}
                     </span>
                   )}
                   {gap.marketing > 0 && (
                     <span className="text-nature">
-                      マーケ +{gap.marketing}
+                      マーケティング力 +{gap.marketing}
                     </span>
                   )}
                   {gap.ai > 0 && (
-                    <span className="text-thunder">AI +{gap.ai}</span>
+                    <span className="text-thunder">AIスキル +{gap.ai}</span>
                   )}
                 </div>
-              </div>
+                <p className="text-gold/60 text-xs mt-2 group-hover:text-gold transition-colors text-right">
+                  詳しいロードマップを見る →
+                </p>
+              </Link>
             );
           })}
         </div>
@@ -179,12 +224,71 @@ export function JobResult({
         <h3 className="text-text-secondary font-bold text-sm mb-2">
           次に近いジョブ
         </h3>
-        <p className="text-foreground font-bold">
-          {runnerUp.name}{" "}
-          <span className="text-text-secondary text-sm">
-            ({runnerUp.title})
-          </span>
+        <Link href={`/jobs/${runnerUp.id}`} className="flex items-center gap-3 mb-2 group">
+          <div className="w-16 h-16 relative shrink-0">
+            <Image
+              src={runnerUp.imageUrl}
+              alt={runnerUp.name}
+              fill
+              className="object-contain pixelated"
+              sizes="64px"
+            />
+          </div>
+          <div>
+            <p className="text-foreground font-bold group-hover:text-gold transition-colors">
+              {runnerUp.name}{" "}
+              <span className="text-text-secondary text-sm">
+                ({runnerUp.title})
+              </span>
+            </p>
+            <p className="text-text-secondary text-xs mt-1 italic">
+              &ldquo;{runnerUp.catchphrase}&rdquo;
+            </p>
+          </div>
+        </Link>
+        <p className="text-text-secondary text-xs mb-2">
+          {runnerUp.description.length > 80
+            ? runnerUp.description.slice(0, 80) + "..."
+            : runnerUp.description}
         </p>
+        {(() => {
+          const runnerUpGap = calculateJobGap(coreParams, runnerUp);
+          const hasGap =
+            runnerUpGap.communication > 0 ||
+            runnerUpGap.specialist > 0 ||
+            runnerUpGap.marketing > 0 ||
+            runnerUpGap.ai > 0;
+          if (!hasGap) return null;
+          return (
+            <div>
+              <p className="text-text-secondary text-xs mb-1">
+                💡 このジョブに近づくためのヒント：
+              </p>
+              <div className="grid grid-cols-2 gap-1 text-xs">
+                {runnerUpGap.communication > 0 && (
+                  <span className="text-ice">
+                    コミュニケーション力 +{runnerUpGap.communication}
+                  </span>
+                )}
+                {runnerUpGap.specialist > 0 && (
+                  <span className="text-fire">
+                    専門スキル +{runnerUpGap.specialist}
+                  </span>
+                )}
+                {runnerUpGap.marketing > 0 && (
+                  <span className="text-nature">
+                    マーケティング力 +{runnerUpGap.marketing}
+                  </span>
+                )}
+                {runnerUpGap.ai > 0 && (
+                  <span className="text-thunder">
+                    AIスキル +{runnerUpGap.ai}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* シェアボタン */}
